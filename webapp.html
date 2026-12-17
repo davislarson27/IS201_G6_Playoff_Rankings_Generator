@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="author" content="" />
+<title>G6 Power Poll</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+<!-- Font Awesome icons (free version)-->
+<script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+<!-- Google fonts-->
+<link href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet" type="text/css" />
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800" rel="stylesheet" type="text/css" />
+<!-- Core theme CSS (includes Bootstrap)-->
+<link href="css/styles.css" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --border: #dfe2e6;
+    --text: #212529;
+    --muted: #6c757d;
+    --accent: #0085A1;
+    --accent-dark: #00596b;
+    --accent-soft: #e0eff2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --gold: #b45309;
+    --gold-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 60px;
+  }
+  .top-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 22px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+  }
+  .panel .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 16px; }
+  label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=text], input[type=search] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fafafa;
+  }
+  input[type=text]:focus, input[type=search]:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); background: white; }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .col { flex: 1 1 320px; min-width: 280px; }
+  .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: white; }
+  .btn.danger:hover { background: #b91c1c; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 10px; }
+  .btn.ghost:hover { background: #f3f4f6; }
+  .btn.small { padding: 5px 10px; font-size: 0.78rem; }
+
+  .conf-group { margin-bottom: 14px; }
+  .conf-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .team-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.8rem;
+    width: 100%;
+  }
+  .team-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .team-card.selected { background: var(--accent); border-color: var(--accent); color: white; }
+  .team-card.selected .team-record { color: #e5defa; }
+  .team-card.full-disabled { opacity: 0.4; cursor: not-allowed; }
+  .team-card img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+  .team-card .team-meta { overflow: hidden; }
+  .team-card .team-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-record { font-size: 0.72rem; color: var(--muted); }
+
+  .draft-list { list-style: none; margin: 0; padding: 0; }
+  .draft-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: #fafafa;
+  }
+  .draft-list li.empty-slot { color: var(--muted); font-style: italic; justify-content: center; background: transparent; border-style: dashed; }
+  .rank-badge {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.78rem; flex-shrink: 0;
+  }
+  .draft-list img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+  .draft-list .name { flex: 1; font-weight: 600; font-size: 0.9rem; }
+  .draft-list .pts { font-size: 0.72rem; color: var(--muted); margin-right: 4px; }
+  .mini-btn {
+    border: none; background: transparent; cursor: pointer; color: var(--muted);
+    font-size: 0.95rem; padding: 2px 6px; border-radius: 4px; line-height: 1;
+  }
+  .mini-btn:hover { background: #eceef1; color: var(--text); }
+  .mini-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .ballot-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fdfdfe;
+  }
+  .ballot-card .ballot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ballot-card .ballot-head strong { font-size: 0.98rem; }
+  .ballot-card .ballot-head .ts { font-size: 0.72rem; color: var(--muted); font-weight: normal; }
+  .ballot-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick-chip {
+    display: flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 3px 9px 3px 4px; font-size: 0.76rem; background: white;
+  }
+  .pick-chip img { width: 18px; height: 18px; object-fit: contain; }
+  .pick-chip b { font-weight: 700; color: var(--accent-dark); margin-right: 1px; }
+
+  table.rank-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.rank-table th, table.rank-table td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.rank-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.rank-table tr:first-child td { background: var(--gold-soft); }
+  .team-cell { display: flex; align-items: center; gap: 8px; }
+  .team-cell img { width: 26px; height: 26px; object-fit: contain; }
+  .conf-tag {
+    font-size: 0.65rem; font-weight: 700; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  textarea#copyText {
+    width: 100%; min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fafafa;
+    white-space: pre; resize: vertical;
+  }
+  .empty-note { color: var(--muted); font-size: 0.88rem; font-style: italic; padding: 10px 0; }
+  .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .status-pill { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+  .edit-banner {
+    background: var(--gold-soft); color: var(--gold); border: 1px solid #fcd34d;
+    border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  footer.note { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<!-- Navigation-->
+<nav class="navbar navbar-expand-lg navbar-light" id="mainNav">
+    <div class="container px-4 px-lg-5">
+        <a class="navbar-brand" href="index.html">The G6 Ball Knower</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto py-4 py-lg-0">
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="webapp.html">Rankings</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- Page Header-->
+<header class="masthead" style="background-image: url('assets/img/byu-football-field.jpeg')">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>G6 Power Poll</h1>
+                    <span class="subheading">Group of Six rankings — Pac-12 · Mountain West · American · Conference USA · MAC · Sun Belt · Independents</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="wrap">
+  <div class="top-actions">
+    <button class="btn" id="resetBtn">Reset everything</button>
+  </div>
+
+  <section class="panel" id="builderPanel">
+    <div id="editBanner" style="display:none;" class="edit-banner">
+      <span>Editing <strong id="editingName"></strong>'s ballot</span>
+      <button class="btn small ghost" id="cancelEditBtn">Cancel edit</button>
+    </div>
+    <h2>Build a ballot</h2>
+    <p class="sub">Pick your top 10 G6 teams, in order. #1 gets 10 points, #10 gets 1 point.</p>
+
+    <label for="submitterInput">Your name</label>
+    <input type="text" id="submitterInput" placeholder="e.g. Davis" maxlength="40">
+
+    <div class="row" style="margin-top:16px;">
+      <div class="col">
+        <label for="teamSearch">Find a team</label>
+        <input type="search" id="teamSearch" placeholder="Search by school or abbreviation...">
+        <div id="pickerContainer" style="margin-top:12px; max-height: 420px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+      <div class="col">
+        <label>Your Top 10 <span id="pickCount" class="status-pill" style="margin-left:6px;"></span></label>
+        <ul class="draft-list" id="draftList" style="margin-top:8px;"></ul>
+        <div class="actions-row">
+          <button class="btn primary" id="saveBallotBtn" disabled>Save Ballot</button>
+          <button class="btn ghost" id="clearDraftBtn">Clear picks</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Submitted ballots <span id="ballotCount" class="status-pill"></span></h2>
+    <p class="sub">Every ballot below counts toward the rankings. Edit or delete anyone's.</p>
+    <div id="ballotsContainer"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Aggregate rankings</h2>
+    <p class="sub">10 pts for a #1 vote down to 1 pt for a #10 vote. Ties broken by # of #1 votes, then alphabetically.</p>
+    <div id="rankingsContainer"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Share it</h2>
+    <p class="sub">Copy a text version of the current results to paste into a group chat.</p>
+    <textarea id="copyText" readonly></textarea>
+    <div class="actions-row">
+      <button class="btn primary" id="copyBtn">Copy to clipboard</button>
+      <span id="copyStatus" class="sub" style="margin:0;"></span>
+    </div>
+  </section>
+
+  <footer class="note">Nothing here is saved anywhere — close or refresh this page and it's all gone. Logos &amp; records via ESPN.</footer>
+</div>
+
+<!-- Footer-->
+<footer class="border-top mt-5">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="small text-center text-muted ">Copyright &copy; Davis Larson 2026</div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------------------
+ * Team data — Group of Six (2026 season): Pac-12, Mountain West,
+ * American, Conference USA, MAC, Sun Belt, and non-Notre Dame
+ * independents. Records are a snapshot fetched from ESPN at build time;
+ * refreshRecords() below tries to refresh them live on load.
+ * ------------------------------------------------------------------- */
+const CONF_ORDER = ['Pac-12', 'Mountain West', 'American', 'Conference USA', 'MAC', 'Sun Belt', 'Independents'];
+
+const TEAMS = [
+  // Pac-12
+  { id: 'boise-state', name: 'Boise State', conf: 'Pac-12', abbr: 'BOIS', espnId: '68', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/68.png', record: '11-2' },
+  { id: 'colorado-state', name: 'Colorado State', conf: 'Pac-12', abbr: 'CSU', espnId: '36', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/36.png', record: '3-9' },
+  { id: 'fresno-state', name: 'Fresno State', conf: 'Pac-12', abbr: 'FRES', espnId: '278', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/278.png', record: '6-6' },
+  { id: 'oregon-state', name: 'Oregon State', conf: 'Pac-12', abbr: 'ORST', espnId: '204', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/204.png', record: '7-5' },
+  { id: 'san-diego-state', name: 'San Diego State', conf: 'Pac-12', abbr: 'SDSU', espnId: '21', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/21.png', record: '6-7' },
+  { id: 'texas-state', name: 'Texas State', conf: 'Pac-12', abbr: 'TXST', espnId: '326', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/326.png', record: '7-5' },
+  { id: 'utah-state', name: 'Utah State', conf: 'Pac-12', abbr: 'USU', espnId: '328', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/328.png', record: '5-7' },
+  { id: 'washington-state', name: 'Washington State', conf: 'Pac-12', abbr: 'WSU', espnId: '265', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/265.png', record: '3-9' },
+  // Mountain West
+  { id: 'air-force', name: 'Air Force', conf: 'Mountain West', abbr: 'AF', espnId: '2005', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2005.png', record: '9-3' },
+  { id: 'hawaii', name: "Hawai'i", conf: 'Mountain West', abbr: 'HAW', espnId: '62', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/62.png', record: '4-8' },
+  { id: 'nevada', name: 'Nevada', conf: 'Mountain West', abbr: 'NEV', espnId: '2440', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2440.png', record: '5-7' },
+  { id: 'new-mexico', name: 'New Mexico', conf: 'Mountain West', abbr: 'UNM', espnId: '167', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/167.png', record: '11-2' },
+  { id: 'north-dakota-state', name: 'North Dakota State', conf: 'Mountain West', abbr: 'NDSU', espnId: '2449', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2449.png', record: '10-3' },
+  { id: 'northern-illinois', name: 'Northern Illinois', conf: 'Mountain West', abbr: 'NIU', espnId: '2459', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2459.png', record: '1-11' },
+  { id: 'san-jose-state', name: 'San José State', conf: 'Mountain West', abbr: 'SJSU', espnId: '23', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/23.png', record: '5-8' },
+  { id: 'unlv', name: 'UNLV', conf: 'Mountain West', abbr: 'UNLV', espnId: '2439', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2439.png', record: '8-4' },
+  { id: 'utep', name: 'UTEP', conf: 'Mountain West', abbr: 'UTEP', espnId: '2638', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2638.png', record: '1-11' },
+  { id: 'wyoming', name: 'Wyoming', conf: 'Mountain West', abbr: 'WYO', espnId: '2751', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2751.png', record: '7-5' },
+  // American
+  { id: 'army', name: 'Army', conf: 'American', abbr: 'ARMY', espnId: '349', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/349.png', record: '7-5' },
+  { id: 'charlotte', name: 'Charlotte', conf: 'American', abbr: 'CLT', espnId: '2429', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2429.png', record: '1-11' },
+  { id: 'east-carolina', name: 'East Carolina', conf: 'American', abbr: 'ECU', espnId: '151', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/151.png', record: '7-5' },
+  { id: 'florida-atlantic', name: 'Florida Atlantic', conf: 'American', abbr: 'FAU', espnId: '2226', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2226.png', record: '8-4' },
+  { id: 'memphis', name: 'Memphis', conf: 'American', abbr: 'MEM', espnId: '235', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/235.png', record: '8-4' },
+  { id: 'navy', name: 'Navy', conf: 'American', abbr: 'NAVY', espnId: '2426', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2426.png', record: '5-7' },
+  { id: 'north-texas', name: 'North Texas', conf: 'American', abbr: 'UNT', espnId: '249', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/249.png', record: '8-5' },
+  { id: 'rice', name: 'Rice', conf: 'American', abbr: 'RICE', espnId: '242', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/242.png', record: '2-10' },
+  { id: 'south-florida', name: 'South Florida', conf: 'American', abbr: 'USF', espnId: '58', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/58.png', record: '7-5' },
+  { id: 'temple', name: 'Temple', conf: 'American', abbr: 'TEM', espnId: '218', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/218.png', record: '3-9' },
+  { id: 'tulane', name: 'Tulane', conf: 'American', abbr: 'TULN', espnId: '2655', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2655.png', record: '6-6' },
+  { id: 'tulsa', name: 'Tulsa', conf: 'American', abbr: 'TLSA', espnId: '202', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/202.png', record: '7-5' },
+  { id: 'uab', name: 'UAB', conf: 'American', abbr: 'UAB', espnId: '5', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/5.png', record: '6-6' },
+  { id: 'utsa', name: 'UTSA', conf: 'American', abbr: 'UTSA', espnId: '2636', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2636.png', record: '11-2' },
+  // Conference USA
+  { id: 'delaware', name: 'Delaware', conf: 'Conference USA', abbr: 'DEL', espnId: '48', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/48.png', record: '6-6' },
+  { id: 'fiu', name: 'FIU', conf: 'Conference USA', abbr: 'FIU', espnId: '2229', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2229.png', record: '5-7' },
+  { id: 'jacksonville-state', name: 'Jacksonville State', conf: 'Conference USA', abbr: 'JXST', espnId: '55', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/55.png', record: '10-3' },
+  { id: 'kennesaw-state', name: 'Kennesaw State', conf: 'Conference USA', abbr: 'KENN', espnId: '338', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/338.png', record: '6-6' },
+  { id: 'liberty', name: 'Liberty', conf: 'Conference USA', abbr: 'LIB', espnId: '2335', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2335.png', record: '11-2' },
+  { id: 'middle-tennessee', name: 'Middle Tennessee', conf: 'Conference USA', abbr: 'MTSU', espnId: '2393', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2393.png', record: '7-5' },
+  { id: 'missouri-state', name: 'Missouri State', conf: 'Conference USA', abbr: 'MOST', espnId: '2623', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2623.png', record: '4-8' },
+  { id: 'new-mexico-state', name: 'New Mexico State', conf: 'Conference USA', abbr: 'NMSU', espnId: '166', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/166.png', record: '3-9' },
+  { id: 'sam-houston', name: 'Sam Houston', conf: 'Conference USA', abbr: 'SHSU', espnId: '2534', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2534.png', record: '1-11' },
+  { id: 'western-kentucky', name: 'Western Kentucky', conf: 'Conference USA', abbr: 'WKU', espnId: '98', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/98.png', record: '4-8' },
+  // MAC
+  { id: 'akron', name: 'Akron', conf: 'MAC', abbr: 'AKR', espnId: '2006', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2006.png', record: '2-10' },
+  { id: 'ball-state', name: 'Ball State', conf: 'MAC', abbr: 'BALL', espnId: '2050', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2050.png', record: '3-9' },
+  { id: 'bowling-green', name: 'Bowling Green', conf: 'MAC', abbr: 'BGSU', espnId: '189', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/189.png', record: '3-9' },
+  { id: 'buffalo', name: 'Buffalo', conf: 'MAC', abbr: 'BUF', espnId: '2084', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2084.png', record: '9-4' },
+  { id: 'central-michigan', name: 'Central Michigan', conf: 'MAC', abbr: 'CMU', espnId: '2117', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2117.png', record: '6-6' },
+  { id: 'eastern-michigan', name: 'Eastern Michigan', conf: 'MAC', abbr: 'EMU', espnId: '2199', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2199.png', record: '5-7' },
+  { id: 'kent-state', name: 'Kent State', conf: 'MAC', abbr: 'KENT', espnId: '2309', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2309.png', record: '3-9' },
+  { id: 'miami-oh', name: 'Miami (OH)', conf: 'MAC', abbr: 'M-OH', espnId: '193', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/193.png', record: '8-4' },
+  { id: 'ohio', name: 'Ohio', conf: 'MAC', abbr: 'OHIO', espnId: '195', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/195.png', record: '8-4' },
+  { id: 'sacramento-state', name: 'Sacramento State', conf: 'MAC', abbr: 'SAC', espnId: '16', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/16.png', record: '2-10' },
+  { id: 'toledo', name: 'Toledo', conf: 'MAC', abbr: 'TOL', espnId: '2649', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2649.png', record: '11-2' },
+  { id: 'umass', name: 'UMass', conf: 'MAC', abbr: 'MASS', espnId: '113', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/113.png', record: '6-6' },
+  { id: 'western-michigan', name: 'Western Michigan', conf: 'MAC', abbr: 'WMU', espnId: '2711', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2711.png', record: '8-4' },
+  // Sun Belt
+  { id: 'appalachian-state', name: 'Appalachian State', conf: 'Sun Belt', abbr: 'APP', espnId: '2026', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2026.png', record: '7-5' },
+  { id: 'arkansas-state', name: 'Arkansas State', conf: 'Sun Belt', abbr: 'ARST', espnId: '2032', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2032.png', record: '5-7' },
+  { id: 'coastal-carolina', name: 'Coastal Carolina', conf: 'Sun Belt', abbr: 'CCU', espnId: '324', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/324.png', record: '4-8' },
+  { id: 'georgia-southern', name: 'Georgia Southern', conf: 'Sun Belt', abbr: 'GASO', espnId: '290', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/290.png', record: '9-4' },
+  { id: 'georgia-state', name: 'Georgia State', conf: 'Sun Belt', abbr: 'GAST', espnId: '2247', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2247.png', record: '5-7' },
+  { id: 'james-madison', name: 'James Madison', conf: 'Sun Belt', abbr: 'JMU', espnId: '256', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/256.png', record: '9-3' },
+  { id: 'louisiana', name: 'Louisiana', conf: 'Sun Belt', abbr: 'UL', espnId: '309', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/309.png', record: '9-3' },
+  { id: 'louisiana-tech', name: 'Louisiana Tech', conf: 'Sun Belt', abbr: 'LT', espnId: '2348', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2348.png', record: '9-4' },
+  { id: 'marshall', name: 'Marshall', conf: 'Sun Belt', abbr: 'MRSH', espnId: '276', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/276.png', record: '7-5' },
+  { id: 'old-dominion', name: 'Old Dominion', conf: 'Sun Belt', abbr: 'ODU', espnId: '295', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/295.png', record: '3-9' },
+  { id: 'south-alabama', name: 'South Alabama', conf: 'Sun Belt', abbr: 'USA', espnId: '6', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/6.png', record: '7-5' },
+  { id: 'southern-miss', name: 'Southern Miss', conf: 'Sun Belt', abbr: 'USM', espnId: '2572', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2572.png', record: '4-8' },
+  { id: 'troy', name: 'Troy', conf: 'Sun Belt', abbr: 'TROY', espnId: '2653', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2653.png', record: '4-8' },
+  { id: 'ul-monroe', name: 'UL Monroe', conf: 'Sun Belt', abbr: 'ULM', espnId: '2433', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2433.png', record: '2-10' },
+  // Independents
+  { id: 'uconn', name: 'UConn', conf: 'Independents', abbr: 'CONN', espnId: '41', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/41.png', record: '7-5' },
+];
+
+const TEAMS_BY_ID = {};
+TEAMS.forEach(t => TEAMS_BY_ID[t.id] = t);
+
+/* ---------------------------------------------------------------------
+ * Data layer. Everything is in-memory only (no localStorage) so a
+ * refresh wipes the slate clean. Methods are Promise-based on purpose:
+ * swapping this object for real fetch() calls to a backend later would
+ * require zero changes anywhere else in the app.
+ * ------------------------------------------------------------------- */
+const Store = (() => {
+  let ballots = [];
+  let nextId = 1;
+
+  return {
+    listBallots() {
+      return Promise.resolve([...ballots]);
+    },
+    addBallot(ballot) {
+      const saved = { ...ballot, id: nextId++, submittedAt: Date.now() };
+      ballots.push(saved);
+      return Promise.resolve(saved);
+    },
+    updateBallot(id, data) {
+      const idx = ballots.findIndex(b => b.id === id);
+      if (idx === -1) return Promise.reject(new Error('Ballot not found'));
+      ballots[idx] = { ...ballots[idx], ...data };
+      return Promise.resolve(ballots[idx]);
+    },
+    deleteBallot(id) {
+      ballots = ballots.filter(b => b.id !== id);
+      return Promise.resolve();
+    },
+    clearAll() {
+      ballots = [];
+      nextId = 1;
+      return Promise.resolve();
+    },
+  };
+})();
+
+/* ---------------------------------------------------------------------
+ * App state
+ * ------------------------------------------------------------------- */
+let draft = { submitter: '', picks: [] };
+let editingId = null;
+
+const el = (sel) => document.querySelector(sel);
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function teamImg(team, size) {
+  return `<img src="${team.logo}" alt="${escapeHtml(team.abbr)}" loading="lazy"
+    onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="%23ddd"/></svg>`
+    )}';">`;
+}
+
+/* ---------------------------------------------------------------------
+ * Picker (grouped by conference)
+ * ------------------------------------------------------------------- */
+function renderPicker() {
+  const query = el('#teamSearch').value.trim().toLowerCase();
+  const container = el('#pickerContainer');
+  const picksFull = draft.picks.length >= 10;
+  let html = '';
+
+  CONF_ORDER.forEach(conf => {
+    const teams = TEAMS.filter(t => t.conf === conf && (
+      !query || t.name.toLowerCase().includes(query) || t.abbr.toLowerCase().includes(query)
+    ));
+    if (teams.length === 0) return;
+    html += `<div class="conf-group"><div class="conf-title">${escapeHtml(conf)}</div><div class="team-grid">`;
+    teams.forEach(t => {
+      const selected = draft.picks.includes(t.id);
+      const disabled = !selected && picksFull;
+      html += `
+        <button type="button" class="team-card ${selected ? 'selected' : ''} ${disabled ? 'full-disabled' : ''}"
+          data-team="${t.id}" ${disabled ? 'disabled' : ''} title="${escapeHtml(t.name)} (${escapeHtml(t.record)})">
+          ${teamImg(t)}
+          <span class="team-meta">
+            <span class="team-name">${escapeHtml(t.abbr)} ${selected ? '✓' : ''}</span><br>
+            <span class="team-record">${escapeHtml(t.record)}</span>
+          </span>
+        </button>`;
+    });
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html || '<p class="empty-note">No teams match that search.</p>';
+}
+
+/* ---------------------------------------------------------------------
+ * Draft "Your Top 10" list
+ * ------------------------------------------------------------------- */
+function renderDraft() {
+  const list = el('#draftList');
+  let html = '';
+  for (let i = 0; i < 10; i++) {
+    const teamId = draft.picks[i];
+    if (!teamId) {
+      html += `<li class="empty-slot">#${i + 1} — open slot</li>`;
+      continue;
+    }
+    const t = TEAMS_BY_ID[teamId];
+    const pts = 10 - i;
+    html += `
+      <li>
+        <span class="rank-badge">${i + 1}</span>
+        ${teamImg(t)}
+        <span class="name">${escapeHtml(t.name)}</span>
+        <span class="pts">${pts} pt${pts === 1 ? '' : 's'}</span>
+        <button class="mini-btn" data-move="up" data-idx="${i}" ${i === 0 ? 'disabled' : ''} title="Move up">▲</button>
+        <button class="mini-btn" data-move="down" data-idx="${i}" ${i === draft.picks.length - 1 ? 'disabled' : ''} title="Move down">▼</button>
+        <button class="mini-btn" data-remove="${i}" title="Remove">✕</button>
+      </li>`;
+  }
+  list.innerHTML = html;
+  el('#pickCount').textContent = `${draft.picks.length}/10`;
+  const nameOk = el('#submitterInput').value.trim().length > 0;
+  el('#saveBallotBtn').disabled = !(nameOk && draft.picks.length === 10);
+  el('#saveBallotBtn').textContent = editingId ? 'Update Ballot' : 'Save Ballot';
+}
+
+function togglePick(teamId) {
+  const idx = draft.picks.indexOf(teamId);
+  if (idx !== -1) {
+    draft.picks.splice(idx, 1);
+  } else if (draft.picks.length < 10) {
+    draft.picks.push(teamId);
+  }
+  renderPicker();
+  renderDraft();
+}
+
+function movePick(idx, dir) {
+  const target = dir === 'up' ? idx - 1 : idx + 1;
+  if (target < 0 || target >= draft.picks.length) return;
+  [draft.picks[idx], draft.picks[target]] = [draft.picks[target], draft.picks[idx]];
+  renderDraft();
+}
+
+function removePick(idx) {
+  draft.picks.splice(idx, 1);
+  renderPicker();
+  renderDraft();
+}
+
+/* ---------------------------------------------------------------------
+ * Ballots list
+ * ------------------------------------------------------------------- */
+async function renderBallots() {
+  const ballots = await Store.listBallots();
+  el('#ballotCount').textContent = ballots.length;
+  const container = el('#ballotsContainer');
+  if (ballots.length === 0) {
+    container.innerHTML = '<p class="empty-note">No ballots submitted yet — build one above.</p>';
+    return;
+  }
+  let html = '';
+  ballots.slice().sort((a, b) => a.submittedAt - b.submittedAt).forEach(b => {
+    const dt = new Date(b.submittedAt);
+    html += `
+      <div class="ballot-card">
+        <div class="ballot-head">
+          <strong>${escapeHtml(b.submitter)}'s ballot <span class="ts">(${dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})})</span></strong>
+          <span>
+            <button class="btn small" data-edit="${b.id}">Edit</button>
+            <button class="btn small danger" data-delete="${b.id}">Delete</button>
+          </span>
+        </div>
+        <div class="ballot-picks">
+          ${b.picks.map((tid, i) => {
+            const t = TEAMS_BY_ID[tid];
+            return `<span class="pick-chip"><b>${i + 1}.</b>${teamImg(t)}${escapeHtml(t.abbr)}</span>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+/* ---------------------------------------------------------------------
+ * Aggregate rankings
+ * ------------------------------------------------------------------- */
+async function computeRankings() {
+  const ballots = await Store.listBallots();
+  const totals = {};
+  Object.keys(TEAMS_BY_ID).forEach(id => { totals[id] = { points: 0, firstPlace: 0, ballots: 0 }; });
+  ballots.forEach(b => {
+    b.picks.forEach((teamId, i) => {
+      totals[teamId].points += 10 - i;
+      totals[teamId].ballots += 1;
+      if (i === 0) totals[teamId].firstPlace += 1;
+    });
+  });
+  const ranked = Object.entries(totals)
+    .filter(([, v]) => v.points > 0)
+    .map(([teamId, v]) => ({ team: TEAMS_BY_ID[teamId], ...v }))
+    .sort((a, b) => b.points - a.points || b.firstPlace - a.firstPlace || a.team.name.localeCompare(b.team.name));
+  return { ranked, ballotCount: ballots.length };
+}
+
+async function renderRankings() {
+  const { ranked, ballotCount } = await computeRankings();
+  const container = el('#rankingsContainer');
+  if (ballotCount === 0) {
+    container.innerHTML = '<p class="empty-note">Rankings will appear once at least one ballot is submitted.</p>';
+    return;
+  }
+  let html = `<table class="rank-table"><thead><tr>
+    <th>#</th><th>Team</th><th class="num">Points</th><th class="num">1st-place votes</th><th class="num">Ballots</th>
+  </tr></thead><tbody>`;
+  ranked.forEach((r, i) => {
+    html += `<tr>
+      <td>${i + 1}</td>
+      <td><span class="team-cell">${teamImg(r.team)} ${escapeHtml(r.team.name)} <span class="conf-tag">${escapeHtml(r.team.conf)}</span></span></td>
+      <td class="num">${r.points}</td>
+      <td class="num">${r.firstPlace}</td>
+      <td class="num">${r.ballots}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+/* ---------------------------------------------------------------------
+ * Copy-as-text
+ * ------------------------------------------------------------------- */
+async function renderCopyText() {
+  const { ranked, ballotCount } = await computeRankings();
+  const ballots = await Store.listBallots();
+  const lines = [];
+  lines.push('G6 POWER POLL');
+  lines.push(`Compiled ${new Date().toLocaleString()} — ${ballotCount} ballot${ballotCount === 1 ? '' : 's'}`);
+  lines.push('');
+  if (ranked.length === 0) {
+    lines.push('No ballots submitted yet.');
+  } else {
+    ranked.forEach((r, i) => {
+      lines.push(`${String(i + 1).padStart(2, ' ')}. ${r.team.name} (${r.team.conf}) — ${r.points} pt${r.points === 1 ? '' : 's'}, ${r.firstPlace} 1st-place vote${r.firstPlace === 1 ? '' : 's'}`);
+    });
+    lines.push('');
+    lines.push('---- Individual ballots ----');
+    ballots.slice().sort((a, b) => a.submittedAt - b.submittedAt).forEach(b => {
+      const picksStr = b.picks.map((tid, i) => `${i + 1}) ${TEAMS_BY_ID[tid].name}`).join(', ');
+      lines.push(`${b.submitter}: ${picksStr}`);
+    });
+  }
+  el('#copyText').value = lines.join('\n');
+}
+
+async function renderAll() {
+  renderPicker();
+  renderDraft();
+  await renderBallots();
+  await renderRankings();
+  await renderCopyText();
+}
+
+/* ---------------------------------------------------------------------
+ * Event wiring
+ * ------------------------------------------------------------------- */
+el('#teamSearch').addEventListener('input', renderPicker);
+
+el('#submitterInput').addEventListener('input', renderDraft);
+
+el('#pickerContainer').addEventListener('click', (e) => {
+  const card = e.target.closest('.team-card');
+  if (!card || card.disabled) return;
+  togglePick(card.dataset.team);
+});
+
+el('#draftList').addEventListener('click', (e) => {
+  const moveBtn = e.target.closest('[data-move]');
+  const removeBtn = e.target.closest('[data-remove]');
+  if (moveBtn) movePick(Number(moveBtn.dataset.idx), moveBtn.dataset.move);
+  if (removeBtn) removePick(Number(removeBtn.dataset.remove));
+});
+
+el('#clearDraftBtn').addEventListener('click', () => {
+  draft.picks = [];
+  renderPicker();
+  renderDraft();
+});
+
+el('#cancelEditBtn').addEventListener('click', () => {
+  editingId = null;
+  draft = { submitter: '', picks: [] };
+  el('#submitterInput').value = '';
+  el('#editBanner').style.display = 'none';
+  renderPicker();
+  renderDraft();
+});
+
+el('#saveBallotBtn').addEventListener('click', async () => {
+  const submitter = el('#submitterInput').value.trim();
+  if (!submitter || draft.picks.length !== 10) return;
+  if (editingId) {
+    await Store.updateBallot(editingId, { submitter, picks: [...draft.picks] });
+  } else {
+    await Store.addBallot({ submitter, picks: [...draft.picks] });
+  }
+  editingId = null;
+  draft = { submitter: '', picks: [] };
+  el('#submitterInput').value = '';
+  el('#editBanner').style.display = 'none';
+  await renderAll();
+});
+
+el('#ballotsContainer').addEventListener('click', async (e) => {
+  const editBtn = e.target.closest('[data-edit]');
+  const deleteBtn = e.target.closest('[data-delete]');
+  if (editBtn) {
+    const id = Number(editBtn.dataset.edit);
+    const ballots = await Store.listBallots();
+    const ballot = ballots.find(b => b.id === id);
+    if (!ballot) return;
+    editingId = id;
+    draft = { submitter: ballot.submitter, picks: [...ballot.picks] };
+    el('#submitterInput').value = ballot.submitter;
+    el('#editingName').textContent = ballot.submitter;
+    el('#editBanner').style.display = 'flex';
+    renderPicker();
+    renderDraft();
+    el('#builderPanel').scrollIntoView({ behavior: 'smooth' });
+  }
+  if (deleteBtn) {
+    const id = Number(deleteBtn.dataset.delete);
+    if (!confirm('Delete this ballot? This cannot be undone.')) return;
+    await Store.deleteBallot(id);
+    if (editingId === id) {
+      editingId = null;
+      draft = { submitter: '', picks: [] };
+      el('#submitterInput').value = '';
+      el('#editBanner').style.display = 'none';
+    }
+    await renderAll();
+  }
+});
+
+el('#resetBtn').addEventListener('click', async () => {
+  if (!confirm('Reset everything? All submitted ballots will be cleared — this cannot be undone.')) return;
+  await Store.clearAll();
+  editingId = null;
+  draft = { submitter: '', picks: [] };
+  el('#submitterInput').value = '';
+  el('#editBanner').style.display = 'none';
+  await renderAll();
+});
+
+el('#copyBtn').addEventListener('click', async () => {
+  const text = el('#copyText').value;
+  const statusEl = el('#copyStatus');
+  try {
+    await navigator.clipboard.writeText(text);
+    statusEl.textContent = 'Copied!';
+  } catch (err) {
+    // Clipboard API can fail over file:// or without permission — fall back to manual select.
+    const ta = el('#copyText');
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      statusEl.textContent = 'Copied!';
+    } catch (err2) {
+      statusEl.textContent = 'Could not auto-copy — text is selected, press Cmd/Ctrl+C.';
+    }
+  }
+  setTimeout(() => { statusEl.textContent = ''; }, 3000);
+});
+
+/* ---------------------------------------------------------------------
+ * Best-effort live record refresh. Silently gives up on failure (e.g.
+ * CORS when opened via file://, or no internet) and keeps the baked-in
+ * snapshot. Logos are unaffected either way.
+ * ------------------------------------------------------------------- */
+async function refreshRecords() {
+  const results = await Promise.allSettled(TEAMS.map(async (t) => {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/${t.espnId}`);
+    if (!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    const items = (data.team && data.team.record && data.team.record.items) || [];
+    const total = items.find(it => it.type === 'total') || items[0];
+    if (total && total.summary) t.record = total.summary;
+  }));
+  const anyFulfilled = results.some(r => r.status === 'fulfilled');
+  if (anyFulfilled) renderPicker();
+}
+
+renderAll();
+refreshRecords().catch(() => {});
+</script>
+<!-- Bootstrap core JS-->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Core theme JS-->
+<script src="js/scripts.js"></script>
+</body>
+</html>
