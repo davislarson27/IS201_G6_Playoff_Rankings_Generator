@@ -603,7 +603,7 @@ async function renderRankings() {
   </tr></thead><tbody>`;
   ranked.forEach((r, i) => {
     html += `<tr>
-      <td>${i + 1}</td>
+      <td>${i < 10 ? i + 1 : ''}</td>
       <td><span class="team-cell">${teamImg(r.team)} ${escapeHtml(r.team.name)} <span class="conf-tag">${escapeHtml(r.team.conf)}</span></span></td>
       <td class="num">${r.points}</td>
       <td class="num">${r.firstPlace}</td>
